@@ -1,124 +1,56 @@
+# PymeGo
 
-# PymeGo - Business Management System for Small Enterprises
+[Open the web app](https://pymego.netlify.app/)
 
-![PymeGo Banner](https://github.com/user-attachments/assets/7cd71df2-354c-4b17-a2cb-d5e42be47e6d)
+PymeGo helps small businesses manage product records, inventory and financial transactions through one dashboard. A user signs in, manages products and reviews financial activity without switching between separate tools.
 
-**PymeGo** is a full-stack web application (SaaS) designed to empower small business owners by providing intuitive tools to manage finances, inventory, and performance analytics — all in one place.
+## Architecture
 
-**🌐 Live Demo:** [https://pymego.netlify.app/](https://pymego.netlify.app/)
+- [Web client](front/src) — React, TypeScript and Vite. [Zustand](front/src/store/authStore.ts) manages authentication state. The client calls the API over HTTP.
+- [API](Backend/src) — Node.js, Express and TypeScript. [Routes](Backend/src/routes/index.ts) connect requests to authentication, product, transaction and analytics controllers. Middleware handles JWT verification, validation, uploads and errors.
+- **Storage** — MongoDB via Mongoose for business data and Cloudinary for images.
 
----
+## Local setup
 
-## 🚀 Demo & Test Account
+Use Node.js, pnpm, a development MongoDB instance and a dedicated Cloudinary development account. Install from the workspace root:
 
-Explore the app without registering by using the following credentials:
-
-- **Email:** `test@gmail.com`
-- **Password:** `123456`
-
-This test account is preloaded with sample data (products, sales, expenses) to demonstrate all features, including charts and analytics.
-
----
-
-## ✨ Key Features
-
-- **Analytics Dashboard:** Get a clear overview of your business with key metrics like revenue, expenses, net profit, and low stock alerts.
-- **Financial Management:** Log income (sales) and expenses (operational or inventory) with customizable categories.
-- **Interactive Charts:**
-  - Sales trends (daily/monthly).
-  - Expense analysis by category in pie charts.
-  - Product performance and cash flow tracking.
-- **Inventory Management:**
-  - Full CRUD operations for products.
-  - Automatic profit margin calculation.
-  - Stock is automatically deducted after each recorded sale.
-- **Secure Authentication:** User registration and login system using JWT (JSON Web Tokens).
-- **File Uploads:** Users can upload their business logo, securely stored in the cloud (via Cloudinary).
-- **Fully Responsive Design:** Smooth user experience on both mobile and desktop devices.
-
----
-
-## 🛠️ Tech Stack
-
-### Backend
-- **Framework:** Node.js with Express
-- **Language:** TypeScript
-- **Database:** MongoDB (via Mongoose, hosted on MongoDB Atlas)
-- **Authentication:** JWT (jsonwebtoken)
-- **File Handling:** Multer & Cloudinary
-- **Validation:** express-validator & Zod (frontend)
-
-### Frontend
-- **Framework:** React with Vite
-- **Language:** TypeScript
-- **Styling:** TailwindCSS
-- **UI Components:** shadcn/ui
-- **Charts:** Recharts
-- **Routing:** React Router DOM
-- **State Management:** Zustand
-- **API Requests:** Axios
-
----
-
-## 🏁 Getting Started (Local Installation)
-
-Follow these steps to run the project locally.
-
-### Prerequisites
-- Node.js (v18 or higher)
-- pnpm (or npm/yarn)
-- A MongoDB Atlas and Cloudinary account
-
-### 1. Clone the Repository
-```bash
-git clone https://github.com/your-username/PymeGo.git
+```sh
+git clone https://github.com/David-Verde/PymeGo.git
 cd PymeGo
-```
-
-### 2. Backend Setup
-```bash
-cd Backend
 pnpm install
-
-# Create a .env file inside the Backend folder and add the following variables:
-
-# MONGODB_URI=your_mongodb_atlas_uri
-# JWT_SECRET=a_very_long_secret_string
-# CLOUDINARY_CLOUD_NAME=your_cloudinary_name
-# CLOUDINARY_API_KEY=your_api_key
-# CLOUDINARY_API_SECRET=your_api_secret
-
-# Start the backend server
-pnpm run dev
 ```
-Backend will run at `http://localhost:3000`.
 
-### 3. Frontend Setup
-```bash
-# From the project root
-cd front
-pnpm install
+Create Backend/.env locally. Supply private values for the empty fields. The [server configuration](Backend/src/config/config.ts) validates the database, signing key and Cloudinary settings at startup. Never commit this file.
 
-# Create a .env file inside the front folder and add the following variable:
-
-# VITE_API_BASE_URL=http://localhost:3000/api
-
-# Start the frontend development server
-pnpm run dev
+```dotenv
+NODE_ENV=development
+PORT=3000
+MONGODB_URI=mongodb://127.0.0.1:27017/pymego_dev
+JWT_SECRET=
+JWT_EXPIRES_IN=1d
+CORS_ORIGIN=http://localhost:5173
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
 ```
-Frontend will run at `http://localhost:5173`.
 
----
+For front/.env use `VITE_API_BASE_URL=http://localhost:3000/api`. Vite exposes client variables to the browser, so keep all secrets in the backend.
 
-## 🚀 Deployment
+Start each service in its own terminal from the project root:
 
-- The **Backend** is deployed on **Render**.
-- The **Frontend** is deployed on **Netlify**.
+```sh
+pnpm --dir Backend run dev
+pnpm --dir front run dev
+```
 
-Deployment is managed automatically via GitHub integrations on both platforms.
+Open the Vite URL, normally http://localhost:5173. Use synthetic records for local testing.
 
----
+## Verification
 
-## 📄 License
+```sh
+pnpm --dir Backend run build
+pnpm --dir front run build
+pnpm --dir Backend run test
+```
 
-This project is open-source and available under the [MIT License](LICENSE).
+The backend defines a Jest script but the reviewed tree has no conventional test files. Expect a no-tests result until tests are added. For a manual check, register a local user, add a product, record a transaction and compare the resulting dashboard with the transaction list after a reload.
